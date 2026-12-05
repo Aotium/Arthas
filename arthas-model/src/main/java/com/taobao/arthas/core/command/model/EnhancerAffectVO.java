@@ -1,6 +1,7 @@
 package com.taobao.arthas.core.command.model;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Class enhance affect vo - pure data transfer object
@@ -16,6 +17,7 @@ public class EnhancerAffectVO {
     private List<String> classDumpFiles;
     private List<String> methods;
     private String overLimitMsg;
+    private Map<String, String> skippedClasses;
 
     public EnhancerAffectVO() {
     }
@@ -89,5 +91,16 @@ public class EnhancerAffectVO {
 
     public String getOverLimitMsg() {
         return overLimitMsg;
+    }
+
+    /**
+     * Classes that matched but were skipped by the enhancer, mapped to the reason.
+     */
+    public Map<String, String> getSkippedClasses() {
+        return skippedClasses;
+    }
+
+    public void setSkippedClasses(Map<String, String> skippedClasses) {
+        this.skippedClasses = skippedClasses;
     }
 }

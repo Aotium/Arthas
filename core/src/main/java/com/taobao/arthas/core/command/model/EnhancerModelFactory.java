@@ -5,6 +5,7 @@ import com.taobao.arthas.core.util.affect.EnhancerAffect;
 
 import java.io.File;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 
 /**
@@ -40,6 +41,9 @@ public class EnhancerModelFactory {
         );
         vo.setThrowable(affect.getThrowable());
         vo.setOverLimitMsg(affect.getOverLimitMsg());
+        if (!affect.getSkippedClasses().isEmpty()) {
+            vo.setSkippedClasses(new LinkedHashMap<String, String>(affect.getSkippedClasses()));
+        }
         
         if (GlobalOptions.isDump) {
             List<String> classDumpFiles = new ArrayList<String>();

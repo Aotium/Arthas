@@ -164,8 +164,12 @@ public class GlobalOptions {
 
             // 修改字段的值
             UnsafeUtils.UNSAFE.putBoolean(staticFieldBase, staticFieldOffset, strict);
-        } catch (NoSuchFieldException | SecurityException e) {
-            // ignore
+        } catch (Throwable e) {
+            // ignored
+            // Since JDK 24/25 sun.misc.Unsafe memory access methods throw
+            // UnsupportedOperationException when the target JVM is started with
+            // --sun-misc-unsafe-memory-access=deny, and they will be removed in a
+            // future release. Strict mode is best effort, so just ignore any failure.
         }
     }
 

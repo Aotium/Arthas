@@ -60,6 +60,7 @@ import com.taobao.arthas.core.advisor.SpyInterceptors.SpyTraceInterceptor2;
 import com.taobao.arthas.core.advisor.SpyInterceptors.SpyTraceInterceptor3;
 import com.taobao.arthas.core.server.ArthasBootstrap;
 import com.taobao.arthas.core.util.ArthasCheckUtils;
+import com.taobao.arthas.core.util.ClassFileVersionUtils;
 import com.taobao.arthas.core.util.ClassUtils;
 import com.taobao.arthas.core.util.FileUtils;
 import com.taobao.arthas.core.util.SearchUtils;
@@ -191,6 +192,16 @@ public class Enhancer implements ClassFileTransformer {
                 } else {
                     return null;
                 }
+            }
+
+            // The bundled ASM can not parse class files newer than it supports, nor preview
+            // class files (minor version 0xFFFF). Skip such classes with an explicit message
+            // instead of letting ASM throw an obscure IllegalArgumentException.
+            String unsupportedVersionReason = ClassFileVersionUtils.unsupportedReason(classfileBuffer);
+            if (unsupportedVersionReason != null) {
+                logger.warn("skip enhancing class[{}]: {}", className, unsupportedVersionReason);
+                affect.addSkippedClass(className.replace('/', '.'), unsupportedVersionReason);
+                return null;
             }
 
             //keep origin class reader for bytecode optimizations, avoiding JVM metaspace OOM.

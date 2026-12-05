@@ -95,6 +95,12 @@ public class ViewRenderUtil {
                 affectVO.getMethodCount(),
                 affectVO.getCost(),
                 affectVO.getListenerId()));
+        if (affectVO.getSkippedClasses() != null) {
+            for (Map.Entry<String, String> skippedClass : affectVO.getSkippedClasses().entrySet()) {
+                infoSB.append("\n[skipped: ").append(skippedClass.getKey()).append("] ")
+                        .append(skippedClass.getValue());
+            }
+        }
         if (!StringUtils.isEmpty(affectVO.getOverLimitMsg())) {
             infoSB.append("\n" + affectVO.getOverLimitMsg());
         }

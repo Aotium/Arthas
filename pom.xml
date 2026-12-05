@@ -51,6 +51,8 @@
     <url>https://github.com/alibaba/arthas</url>
 
     <modules>
+        <!-- relocated ASM, built from source; must precede the modules which use it -->
+        <module>repackage-asm</module>
         <module>web-ui</module>
         <module>math-game</module>
         <module>arthas-demo-external-command</module>
@@ -141,7 +143,9 @@
             <dependency>
                 <groupId>com.alibaba</groupId>
                 <artifactId>repackage-asm</artifactId>
-                <version>0.0.20</version>
+                <!-- built from ./repackage-asm (ASM 9.11.1, supports class file major 72 / JDK 28).
+                     Keep in sync with repackage-asm/pom.xml -->
+                <version>0.0.22</version>
             </dependency>
             <dependency>
                 <groupId>com.alibaba.fastjson2</groupId>

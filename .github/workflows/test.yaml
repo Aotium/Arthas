@@ -58,6 +58,27 @@ jobs:
       - name: Build with Maven
         run: ./mvnw -V -ntp clean install -P full
 
+  jdk28_ea_build:
+    # Early-access JDK 28 build only verifies that the whole reactor (including the in-repo
+    # repackage-asm module, which bundles ASM 9.11.1 and supports class file version 72)
+    # compiles and packages. It is not part of the release matrix, so early-access
+    # breakages must not block the other jobs.
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Setup java 28 EA
+        uses: actions/setup-java@v4
+        with:
+          java-version: "28-ea"
+          distribution: "temurin"
+          cache: "maven"
+      - name: Build with Maven (skip tests)
+        run: >
+          ./mvnw -V -ntp clean package -P full
+          -DskipTests -Dmaven.test.skip=true -Dmaven.javadoc.skip=true
+          -Darthas.site.frontend.skip=true
+
   telnet_stop_leak_it:
     runs-on: ubuntu-latest
     timeout-minutes: 30

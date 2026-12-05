@@ -7,7 +7,9 @@ import java.io.File;
 import java.lang.instrument.ClassFileTransformer;
 import java.util.ArrayList;
 import java.util.Collection;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import static java.lang.String.format;
@@ -33,6 +35,12 @@ public final class EnhancerAffect extends Affect {
     private final Collection<File> classDumpFiles = new ArrayList<File>();
 
     private final List<String> methods = new ArrayList<String>();
+
+    /**
+     * Classes that were matched but could not be enhanced, mapped to the reason
+     * (for example a preview class file that the bundled ASM can not parse).
+     */
+    private final Map<String, String> skippedClasses = new LinkedHashMap<String, String>();
 
     private String overLimitMsg;
 
@@ -76,6 +84,23 @@ public final class EnhancerAffect extends Affect {
      */
     public int cCnt() {
         return cCnt.get();
+    }
+
+    /**
+     * Record a class which matched the search condition but was skipped by the enhancer.
+     *
+     * @param className binary class name (e.g. {@code com.example.Foo})
+     * @param reason    human readable reason shown to the user
+     */
+    public void addSkippedClass(String className, String reason) {
+        this.skippedClasses.put(className, reason);
+    }
+
+    /**
+     * @return skipped classes mapped to the reason, never {@code null}
+     */
+    public Map<String, String> getSkippedClasses() {
+        return skippedClasses;
     }
 
     /**
@@ -153,6 +178,10 @@ public final class EnhancerAffect extends Affect {
                 mCnt(),
                 cost(),
                 listenerId));
+        for (Map.Entry<String, String> skippedClass : skippedClasses.entrySet()) {
+            infoSB.append("\n[skipped: ").append(skippedClass.getKey()).append("] ")
+                    .append(skippedClass.getValue());
+        }
         if (this.throwable != null) {
             infoSB.append("\nEnhance error! exception: ").append(this.throwable);
         }

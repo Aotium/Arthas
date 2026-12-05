@@ -30,6 +30,7 @@ import com.taobao.arthas.core.server.ArthasBootstrap;
 import com.taobao.arthas.core.shell.cli.CliToken;
 import com.taobao.arthas.core.shell.cli.Completion;
 import com.taobao.arthas.core.shell.cli.CompletionUtils;
+import com.taobao.arthas.core.util.ClassFileVersionUtils;
 import com.taobao.arthas.core.shell.command.AnnotatedCommand;
 import com.taobao.arthas.core.shell.command.CommandProcess;
 import com.taobao.arthas.core.util.ClassLoaderUtils;
@@ -217,6 +218,13 @@ public class RetransformCommand extends AnnotatedCommand {
                 f = new RandomAccessFile(path, "r");
                 final byte[] bytes = new byte[(int) f.length()];
                 f.readFully(bytes);
+
+                String unsupportedVersionReason = ClassFileVersionUtils.unsupportedReason(bytes);
+                if (unsupportedVersionReason != null) {
+                    logger.warn("load class file failed: " + path + ", " + unsupportedVersionReason);
+                    process.end(-1, "load class file failed: " + path + ", error: " + unsupportedVersionReason);
+                    return;
+                }
 
                 final String clazzName = readClassName(bytes);
 
