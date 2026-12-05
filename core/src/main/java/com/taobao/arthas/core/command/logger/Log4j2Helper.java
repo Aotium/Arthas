@@ -145,7 +145,9 @@ public class Log4j2Helper {
         }
         Object config = getConfigField(loggerConfig);
         if (config != null) {
-            info.put(LoggerHelper.config, config);
+            // 只保留 toString()：log4j2 的 Configuration 与 LoggerConfig/appender 之间有环形引用，
+            // 文本视图本来也只用到字符串，直接放对象会让 HTTP/MCP 的 JSON 序列化无限递归（StackOverflowError）。
+            info.put(LoggerHelper.config, String.valueOf(config));
         }
 
         info.put(LoggerHelper.additivity, loggerConfig.isAdditive());

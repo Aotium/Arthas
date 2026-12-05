@@ -69,7 +69,7 @@ public class MonitorCommand extends EnhancerCommand {
     }
 
     @Option(shortName = "n", longName = "limits")
-    @Description("Threshold of execution times")
+    @Description("Maximum number of report rows to print before stopping (one row per cycle, 100 by default)")
     public void setNumberOfLimit(int numberOfLimit) {
         this.numberOfLimit = numberOfLimit;
     }

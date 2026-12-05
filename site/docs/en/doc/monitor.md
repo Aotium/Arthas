@@ -28,6 +28,7 @@ On Arthas's server side, the command is running as a background job, but the wea
 ## Parameters
 
 Parameter `[c:]` stands for cycles of statistics. Its value is an integer value in seconds.
+Note that `[n:]` limits the **number of printed report rows** (one row per cycle), not method invocations; without `[c:]` a row is printed only every 60 seconds, so the command may look idle.
 
 |                   Name | Specification                                                                                          |
 | ---------------------: | :----------------------------------------------------------------------------------------------------- |
@@ -36,6 +37,7 @@ Parameter `[c:]` stands for cycles of statistics. Its value is an integer value 
 | _condition-expression_ | condition expression for filtering method calls                                                        |
 |                  `[E]` | turn on regex matching while the default is wildcard matching                                          |
 |                 `[c:]` | cycle of statistics, the default value: `60`s                                                          |
+|                 `[n:]` | maximum number of report rows before stopping (one row per cycle), the default value: `100`               |
 |        `--classloader` | Specify classloader hash, only enhance classes loaded by it                                            |
 |                  `[b]` | evaluate the condition-expression before method invoke                                                 |
 |            `[m <arg>]` | Specify the max number of matched Classes, the default value is 50. Long format is `[maxMatch <arg>]`. |
