@@ -174,6 +174,57 @@ this class is skipped. Compile without --enable-preview, or upgrade the bundled 
 `Unsafe.staticFieldBase/putBoolean` 会抛 `UnsupportedOperationException`（未来会移除），
 而 strict 模式只是 best-effort。
 
+### 6.3 大方法增强不再被 ASM 帧计算限额误杀
+
+**现象**：在原版（去混淆）Minecraft 1.21.11 上执行
+`trace net.minecraft.client.Minecraft runTick`，返回
+
+```text
+error happens when enhancing class: Too many operations, check arthas log
+...
+com.alibaba.deps.org.objectweb.asm.LimitExceededException: Too many operations
+    at ...ComputeLimits.checkNewOperations(ComputeLimits.java:92)
+    at ...Frame.merge(Frame.java:1247)
+    at ...MethodWriter.computeAllFrames(MethodWriter.java:1643)
+    at ...AsmUtils.toBytes(AsmUtils.java:80)
+    at ...Enhancer.transform(Enhancer.java:362)
+```
+
+**原因**：ASM 9.9 起为 `ClassWriter` 引入 `ComputeLimits` 保护，**每个方法**默认只允许
+
+- `589824` 字节栈映射帧（超限信息 `Too many allocated bytes`）
+- `1e8` 次帧合并操作（超限信息 `Too many operations`）
+
+`trace` / `monitor` 会在**每个调用点**前后插桩并新增异常处理器，基本块数量被放大 8~10 倍，
+而 `computeAllFrames` 的合并开销近似随基本块数量平方增长。实测（JDK 28 + ASM 9.11.1）：
+
+| 方法 | 原始指令 | 插桩后指令 / try-catch | 需要 ops | 需要帧字节 |
+| --- | --- | --- | --- | --- |
+| `Minecraft.doWorldLoad(...)` | 284 | 3329 / 55 | 1.1e8 | — |
+| `Minecraft.tick()` | 572 | 4492 / 73 | 2.6e8 | — |
+| `Minecraft.handleKeybinds()` | 546 | 5016 / 81 | 2.0e8 | 7.6 MB |
+| `Minecraft.runTick(Z)` | 705 | 6134 / 104 | 5.9e8 | 11 MB |
+| `Minecraft.<init>(GameConfig)` | 1696 | 14868 / 242 | 5.1e9 | 64 MB |
+
+因此 `Minecraft` 这类有多处大方法的类，trace 一次就整类增强失败（`watch` / `monitor` /
+`stack` / `tt` 同理，只要命中的方法足够大）。
+
+**修复**：新增 `core/.../util/EnhanceClassWriter.java`，继承 bytekit 的 `ClassMetaClassWriter`，
+在 `visitMethod` 之前按**该方法插桩后的指令数**设置限额：
+
+- `ops = clamp(指令数² × 64, 1e8, 1e11)`
+- `bytes = clamp(指令数², 589824, 512MB)`
+- 可用 `-Darthas.enhance.maxComputeOperations` / `-Darthas.enhance.maxFrameBytes` 调整上限
+
+`Enhancer.transform` 改为用它写回（替代 `AsmUtils.toBytes(classNode, loader, reader)`）。
+限额只是计数器，实际耗时由真实计算量决定：`runTick` 写出 ~25ms，`<init>` ~280ms。
+回归测试：`core/src/test/java/com/taobao/arthas/core/util/EnhanceClassWriterTest.java`
+（100 个调用点的方法：默认限额抛 `LimitExceededException`，新 writer 写出后 243 个方法全部通过
+`SimpleVerifier` + `Analyzer` 校验）。
+
+> 说明：`labs/arthas-grpc-web-proxy` 里有一份独立的 `Enhancer` 副本，仍走 `AsmUtils.toBytes`，
+> 如需同样效果可复用 `EnhanceClassWriter`。
+
 ## 7. fastjson2 能否"简单修补"
 
 结论：**不能**。fastjson2 2.0.64 / 2.0.66 都没有关闭 Unsafe 的开关；其字段读写层建在

@@ -61,6 +61,7 @@ import com.taobao.arthas.core.advisor.SpyInterceptors.SpyTraceInterceptor3;
 import com.taobao.arthas.core.server.ArthasBootstrap;
 import com.taobao.arthas.core.util.ArthasCheckUtils;
 import com.taobao.arthas.core.util.ClassFileVersionUtils;
+import com.taobao.arthas.core.util.EnhanceClassWriter;
 import com.taobao.arthas.core.util.ClassUtils;
 import com.taobao.arthas.core.util.FileUtils;
 import com.taobao.arthas.core.util.SearchUtils;
@@ -359,7 +360,10 @@ public class Enhancer implements ClassFileTransformer {
                 classNode.version = AsmUtils.setMajorVersion(classNode.version, 49);
             }
 
-            byte[] enhanceClassByteArray = AsmUtils.toBytes(classNode, inClassLoader, classReader);
+            // 大方法逐个调用点插桩后，ASM 的帧计算量会超过默认限额（Too many operations），
+            // 这里按方法规模设置限额，见 EnhanceClassWriter。
+            byte[] enhanceClassByteArray = new EnhanceClassWriter(classReader, classNode, inClassLoader)
+                    .toByteArray(classNode);
 
             // 增强成功，记录类
             classBytesCache.put(classBeingRedefined, new Object());
