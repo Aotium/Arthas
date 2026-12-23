@@ -30,14 +30,6 @@
       <destName>arthas-agent.jar</destName>
     </file>
     <file>
-      <source>../client/target/arthas-client-jar-with-dependencies.jar</source>
-      <destName>arthas-client.jar</destName>
-    </file>
-    <file>
-      <source>../boot/target/arthas-boot-jar-with-dependencies.jar</source>
-      <destName>arthas-boot.jar</destName>
-    </file>
-    <file>
       <source>../math-game/target/math-game.jar</source>
       <destName>math-game.jar</destName>
     </file>
