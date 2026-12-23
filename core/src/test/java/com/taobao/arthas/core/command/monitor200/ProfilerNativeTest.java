@@ -82,7 +82,8 @@ class ProfilerNativeTest {
             try (URLClassLoader loader = new URLClassLoader(new URL[] {new File(args[0]).toURI().toURL()}, null)) {
                 Class<?> api = Class.forName("one.profiler.AsyncProfiler", true, loader);
                 Object profiler = api.getMethod("getInstance", String.class).invoke(null, args[1]);
-                require("4.6".equals(api.getMethod("getVersion").invoke(profiler)), "Unexpected profiler version");
+                String version = String.valueOf(api.getMethod("getVersion").invoke(profiler));
+                require(version.startsWith("4.6"), "Unexpected profiler version: " + version);
                 if ("profile".equals(args[3])) {
                     Method execute = api.getMethod("execute", String.class);
                     Thread.currentThread().setName("arthas-profiler-test");

@@ -89,10 +89,17 @@
                                 <copy overwrite="true" todir="${project.build.directory}/tmp_out/com/taobao/arthas/core/command/logger">
                                     <fileset dir="${project.build.directory}/classes/com/taobao/arthas/core/command/logger" />
                                 </copy>
-                                <copy overwrite="true" todir="${project.build.directory}/tmp_out/async-profiler/">
+                                <zip basedir="${project.build.directory}/tmp_out" destfile="${project.build.directory}/${project.build.finalName}-shade.${project.packaging}" />
+                                <!-- arthas home layout: runtime assets go beside arthas-core.jar -->
+                                <copy overwrite="true" file="${project.basedir}/src/main/java/logback.xml" tofile="${project.build.directory}/logback.xml" />
+                                <copy overwrite="true" file="${project.basedir}/src/main/java/arthas.properties" tofile="${project.build.directory}/arthas.properties" />
+                                <copy overwrite="true" file="${project.basedir}/../spy/target/arthas-spy.jar" tofile="${project.build.directory}/arthas-spy.jar" />
+                                <copy overwrite="true" todir="${project.build.directory}/async-profiler/">
                                     <fileset dir="${project.basedir}/../async-profiler/" />
                                 </copy>
-                                <zip basedir="${project.build.directory}/tmp_out" destfile="${project.build.directory}/${project.build.finalName}-shade.${project.packaging}" />
+                                <copy overwrite="true" todir="${project.build.directory}/lib/">
+                                    <fileset dir="${project.basedir}/../lib/" />
+                                </copy>
                             </tasks>
                         </configuration>
                         <goals>
