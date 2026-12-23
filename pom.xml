@@ -51,34 +51,9 @@
     <url>https://github.com/alibaba/arthas</url>
 
     <modules>
-        <!-- relocated ASM, built from source; must precede the modules which use it -->
-        <module>repackage-asm</module>
-        <module>web-ui</module>
-        <module>math-game</module>
-        <module>arthas-demo-external-command</module>
-        <module>common</module>
-        <module>arthas-model</module>
         <module>spy</module>
-        <module>arthas-vmtool</module>
-        <module>tunnel-common</module>
-        <module>tunnel-client</module>
-        <module>arthas-mcp-server</module>
         <module>core</module>
         <module>agent</module>
-        <module>memorycompiler</module>
-        <module>arthas-agent-attach</module>
-        <module>arthas-spring-boot-starter</module>
-        <module>testcase</module>
-        <module>site</module>
-        <module>packaging</module>
-        <!-- <module>labs/arthas-grpc-web-proxy</module>
-        <module>labs/cluster-management/native-agent</module>
-        <module>labs/cluster-management/native-agent-management-web</module>
-        <module>labs/cluster-management/native-agent-proxy</module>
-        <module>labs/cluster-management/native-agent-common</module> -->
-        <module>labs/arthas-grpc-server</module>
-        <!-- <module>labs/arthas-jfr-frontend</module> -->
-<!--        <module>labs/arthas-jfr-backend</module>-->
     </modules>
 
     <properties>
@@ -246,17 +221,6 @@
             </dependencies>
         </profile>
 
-        <profile>
-            <id>jdk17</id>
-            <activation>
-                <jdk>[17,)</jdk>
-            </activation>
-            <modules>
-                <module>tunnel-server</module>
-                <module>arthas-mcp-integration-test</module>
-                <module>arthas-external-command-integration-test</module>
-            </modules>
-        </profile>
 
         <profile>
             <id>full</id>
