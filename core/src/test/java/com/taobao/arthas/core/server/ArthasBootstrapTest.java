@@ -50,7 +50,8 @@ public class ArthasBootstrapTest {
         instrumentationField.setAccessible(true);
         ReflectionUtils.setField(instrumentationField, arthasBootstrap, instrumentation);
 
-        org.jboss.modules.ModuleClassLoader moduleClassLoader = Mockito.mock(ModuleClassLoader.class);
+        org.jboss.modules.ModuleClassLoader moduleClassLoader = Mockito.mock(ModuleClassLoader.class,
+                Mockito.withSettings().defaultAnswer(Mockito.CALLS_REAL_METHODS));
 
         boolean flag = false;
         try {
