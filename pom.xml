@@ -55,6 +55,7 @@
              only exists up to 0.0.21 on Maven Central, and bytekit-core depends
              on it transitively. Must precede the modules which use it. -->
         <module>repackage-asm</module>
+        <module>web-ui</module>
         <module>spy</module>
         <module>core</module>
         <module>agent</module>

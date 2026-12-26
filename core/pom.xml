@@ -89,6 +89,10 @@
                                 <copy overwrite="true" todir="${project.build.directory}/tmp_out/com/taobao/arthas/core/command/logger">
                                     <fileset dir="${project.build.directory}/classes/com/taobao/arthas/core/command/logger" />
                                 </copy>
+                                <!-- 从web-ui复制打包好的js/html -->
+                                <copy overwrite="true" todir="${project.build.directory}/tmp_out/com/taobao/arthas/core/http/">
+                                    <fileset dir="${project.build.directory}/../../web-ui/arthasWebConsole/dist/ui/" />
+                                </copy>
                                 <zip basedir="${project.build.directory}/tmp_out" destfile="${project.build.directory}/${project.build.finalName}-shade.${project.packaging}" />
                                 <!-- arthas home layout: runtime assets go beside arthas-core.jar -->
                                 <copy overwrite="true" file="${project.basedir}/src/main/java/logback.xml" tofile="${project.build.directory}/logback.xml" />
